@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QroTube - {{ user_profile.username }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🎬</div>
+                <div class="logo-text">QroTube</div>
+            </div>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">Главная</a>
+                <a href="/upload" class="nav-link">Загрузить</a>
+                {% if current_user %}
+                <a href="/profile/{{ current_user.username }}" class="nav-link">Профиль</a>
+                {% endif %}
+            </nav>
+            <div class="user-actions">
+                {% if current_user %}
+                <span style="color: var(--text-secondary);">Привет, {{ current_user.username }}!</span>
+                <a href="/api/logout" class="btn btn-secondary">Выйти</a>
+                {% else %}
+                <a href="/login" class="btn btn-secondary">Войти</a>
+                <a href="/register" class="btn btn-primary">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="profile-header">
+            <div class="profile-avatar">{{ user_profile.username[0].upper() }}</div>
+            <div class="profile-info">
+                <h1>{{ user_profile.username }}</h1>
+                <p>{{ user_profile.channel_description or 'Описание канала отсутствует' }}</p>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 2rem; font-size: 2rem; background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Видео канала</h2>
+        
+        <div id="video-grid" class="video-grid">
+            {% for video in videos %}
+            <div class="video-card" onclick="window.location.href='/video/{{ video.id }}'">
+                <div class="video-thumbnail">
+                    {% if video.preview_filename %}
+                    <img src="/static/previews/{{ video.preview_filename }}" alt="{{ video.title }}">
+                    {% else %}
+                    <div class="play-overlay">
+                        <div class="play-icon"></div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="video-info">
+                    <h3 class="video-title">{{ video.title }}</h3>
+                    <div class="video-meta">
+                        <div class="video-author">
+                            <div class="author-avatar"></div>
+                            <span>{{ user_profile.username }}</span>
+                        </div>
+                        <div class="video-views">{{ video.views }} просмотров</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not videos %}
+        <div style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+            <h3 style="color: var(--text-primary); margin-bottom: 1rem;">Пока нет загруженных видео</h3>
+            <p>Этот канал пока не содержит видео. Будьте первым, кто загрузит видео!</p>
+            {% if current_user and current_user.username == user_profile.username %}
+            <a href="/upload" class="btn btn-primary" style="margin-top: 1rem;">Загрузить первое видео</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

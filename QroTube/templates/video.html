@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QroTube - {{ video.title }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🎬</div>
+                <div class="logo-text">QroTube</div>
+            </div>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">Главная</a>
+                <a href="/upload" class="nav-link">Загрузить</a>
+                {% if user %}
+                <a href="/profile/{{ user.username }}" class="nav-link">Профиль</a>
+                {% endif %}
+            </nav>
+            <div class="user-actions">
+                {% if user %}
+                <span style="color: var(--text-secondary);">Привет, {{ user.username }}!</span>
+                <a href="/api/logout" class="btn btn-secondary">Выйти</a>
+                {% else %}
+                <a href="/login" class="btn btn-secondary">Войти</a>
+                <a href="/register" class="btn btn-primary">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="video-player">
+            <video controls>
+                <source src="/video/{{ video.filename }}" type="video/mp4">
+                Ваш браузер не поддерживает видео.
+            </video>
+            <div class="video-details">
+                <h1 style="margin-bottom: 1rem; font-size: 2rem; color: var(--text-primary);">{{ video.title }}</h1>
+                <div class="video-stats">
+                    <div style="color: var(--text-secondary);">
+                        Автор: <span style="color: var(--text-primary); font-weight: 600;">{{ video.author_name }}</span>
+                    </div>
+                    <div style="color: var(--text-secondary);">•</div>
+                    <div style="color: var(--text-secondary);">{{ video.views }} просмотров</div>
+                    <div style="color: var(--text-secondary);">•</div>
+                    <div style="color: var(--text-secondary);">{{ video.likes }} нравится</div>
+                    <div style="color: var(--text-secondary);">•</div>
+                    <div style="color: var(--text-secondary);">Загружено: {{ video.created_at }}</div>
+                </div>
+                {% if video.description %}
+                <p style="color: var(--text-secondary); line-height: 1.6; margin-top: 1rem;">{{ video.description }}</p>
+                {% endif %}
+                
+                <div style="margin-top: 1rem;">
+                    <button class="like-btn" onclick="likeVideo({{ video.id }}, this)">
+                        <svg class="like-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        Нравится ({{ video.likes }})
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="comments-section">
+            <h2 style="margin-bottom: 1rem; color: var(--text-primary);">Комментарии</h2>
+            
+            {% if user %}
+            <form class="comment-form" onsubmit="addComment({{ video.id }}); return false;">
+                <input type="text" id="comment-input" class="comment-input" placeholder="Оставьте комментарий...">
+                <button type="submit" class="comment-btn">Отправить</button>
+            </form>
+            {% else %}
+            <div style="margin-bottom: 1rem; color: var(--text-secondary);">
+                Чтобы оставить комментарий, <a href="/login" style="color: var(--accent-purple); text-decoration: none;">войдите</a> или <a href="/register" style="color: var(--accent-purple); text-decoration: none;">зарегистрируйтесь</a>
+            </div>
+            {% endif %}
+            
+            <div id="comments-list" class="comments-list">
+                {% for comment in comments %}
+                <div class="comment">
+                    <div class="comment-header">
+                        <img src="{{ comment.avatar }}" alt="{{ comment.username }}" class="author-avatar">
+                        <span class="comment-author">{{ comment.username }}</span>
+                        <span class="comment-time">{{ comment.created_at }}</span>
+                    </div>
+                    <div class="comment-text">{{ comment.text }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

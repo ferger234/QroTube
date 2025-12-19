@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QroTube - Загрузка видео</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🎬</div>
+                <div class="logo-text">QroTube</div>
+            </div>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">Главная</a>
+                <a href="/upload" class="nav-link">Загрузить</a>
+                {% if user %}
+                <a href="/profile/{{ user.username }}" class="nav-link">Профиль</a>
+                {% endif %}
+            </nav>
+            <div class="user-actions">
+                {% if user %}
+                <span style="color: var(--text-secondary);">Привет, {{ user.username }}!</span>
+                <a href="/api/logout" class="btn btn-secondary">Выйти</a>
+                {% else %}
+                <a href="/login" class="btn btn-secondary">Войти</a>
+                <a href="/register" class="btn btn-primary">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 style="margin-bottom: 2rem; font-size: 2.5rem; background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Загрузка видео</h1>
+        
+        <div class="form-container">
+            <form onsubmit="uploadVideo(event)" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="title">Название видео</label>
+                    <input type="text" id="title" name="title" required placeholder="Введите название видео">
+                </div>
+                <div class="form-group">
+                    <label for="description">Описание</label>
+                    <textarea id="description" name="description" placeholder="Введите описание видео"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="file">Видео файл</label>
+                    <input type="file" id="file" name="file" accept="video/*" required>
+                </div>
+                <div class="form-group">
+                    <label for="preview">Превью (опционально)</label>
+                    <input type="file" id="preview" name="preview" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Загрузить видео</button>
+            </form>
+            
+            <div style="margin-top: 1.5rem; color: var(--text-secondary);">
+                <h3 style="margin-bottom: 0.5rem; color: var(--text-primary);">Инструкция по загрузке:</h3>
+                <ul style="margin-left: 1.5rem; line-height: 1.6;">
+                    <li>Поддерживаются видео форматы: MP4, AVI, MOV и другие</li>
+                    <li>Рекомендуемое разрешение: 1080p или 720p</li>
+                    <li>Превью поможет вашему видео привлечь больше внимания</li>
+                    <li>После загрузки видео появится на главной странице</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
